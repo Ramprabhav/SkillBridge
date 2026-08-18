@@ -1,35 +1,71 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import workers from "../data/workers";
 import { useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import "./book.css";
-import { addBooking } from "../data/bookings";
-
 
 function BookWorker() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
   const worker = workers.find((w) => w.id === parseInt(id));
 
   const [form, setForm] = useState({
-    name: "",
+    name: user?.name || "",
     phone: "",
     address: "",
     date: "",
     problem: "",
   });
 
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+    setLoading(true);
 
-  addBooking({ worker, ...form });
+    try {
+      const response = await fetch("http://localhost:5000/api/booking", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          worker,
+          name: form.name,
+          phone: form.phone,
+          address: form.address,
+          date: form.date,
+          problem: form.problem,
+          user: user?._id || user?.id || null,
+        }),
+      });
 
-  alert("Booking Successful!");
-};
+      const data = await response.json();
 
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to create booking.");
+      }
+
+      setSuccess("Booking created successfully!");
+      setTimeout(() => {
+        navigate("/my-bookings");
+      }, 1500);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!worker) return <h2>Worker not found</h2>;
 
@@ -37,11 +73,15 @@ function BookWorker() {
     <div className="book-page">
       <h1>Book {worker.name}</h1>
 
+      {error && <div className="booking-error-msg">{error}</div>}
+      {success && <div className="booking-success-msg">{success}</div>}
+
       <form onSubmit={handleSubmit} className="book-form">
         <input
           type="text"
           name="name"
           placeholder="Your Name"
+          value={form.name}
           onChange={handleChange}
           required
         />
@@ -50,6 +90,7 @@ function BookWorker() {
           type="tel"
           name="phone"
           placeholder="Your Phone"
+          value={form.phone}
           onChange={handleChange}
           required
         />
@@ -58,6 +99,7 @@ function BookWorker() {
           type="text"
           name="address"
           placeholder="Your Address"
+          value={form.address}
           onChange={handleChange}
           required
         />
@@ -65,6 +107,7 @@ function BookWorker() {
         <input
           type="date"
           name="date"
+          value={form.date}
           onChange={handleChange}
           required
         />
@@ -72,11 +115,14 @@ function BookWorker() {
         <textarea
           name="problem"
           placeholder="Describe your problem"
+          value={form.problem}
           onChange={handleChange}
           required
         />
 
-        <button type="submit">Confirm Booking</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Processing..." : "Confirm Booking"}
+        </button>
       </form>
     </div>
   );

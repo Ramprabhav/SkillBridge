@@ -23,4 +23,32 @@
   color: white;
   border: none;
   cursor: pointer;
+  font-size: 16px;
+}
+
+.book-form button:disabled {
+  background: #7f8c8d;
+  cursor: not-allowed;
+}
+
+.booking-error-msg {
+  max-width: 400px;
+  margin: 0 auto 15px auto;
+  padding: 10px;
+  background-color: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #f87171;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.booking-success-msg {
+  max-width: 400px;
+  margin: 0 auto 15px auto;
+  padding: 10px;
+  background-color: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  font-size: 14px;
 }

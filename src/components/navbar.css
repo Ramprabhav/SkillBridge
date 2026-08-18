@@ -16,7 +16,8 @@
 .nav-links {
   list-style: none;
   display: flex;
-  gap: 30px;
+  align-items: center;
+  gap: 25px;
 }
 
 .nav-links a {
@@ -35,4 +36,29 @@
   background-color: #0077ff;
   color: white !important;
   border-radius: 6px;
+}
+
+.user-greeting span {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0077ff;
+  background-color: #eff6ff;
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+
+.logout-btn {
+  background-color: transparent;
+  border: 1px solid #ef4444;
+  color: #ef4444;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.logout-btn:hover {
+  background-color: #ef4444;
+  color: white;
 }
